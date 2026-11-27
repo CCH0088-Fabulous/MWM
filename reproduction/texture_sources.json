@@ -1,0 +1,29 @@
+{
+  "archive_filename": "Patterns&Texture-20261126T142308Z-1-001.zip",
+  "archive_sha256": "6ae380284c529871d003a9068f3236eb8c883759e32b11419a3c844274f3272f",
+  "archive_bytes": 148857586,
+  "storage": "local_only_not_tracked_in_git",
+  "preparation_script": "scripts/prepare_texture_smoke.py",
+  "images": [
+    {
+      "scene_id": "IMG_0032",
+      "source_member": "Patterns&Texture/IMG_0032.JPG",
+      "original_sha256": "a759ebdc8e1f9feca766f9ca66434d9f6488f19e3ba8c7c89b1416ff375b5ba6",
+      "original_size_wh": [
+        4032,
+        3024
+      ],
+      "original_exif_orientation": 6
+    },
+    {
+      "scene_id": "IMG_3238",
+      "source_member": "Patterns&Texture/IMG_3238.JPG",
+      "original_sha256": "fc821b2c69af17da9df23caea8ca8fef91ec4578c55a7a7cd10b17d2c9dffab5",
+      "original_size_wh": [
+        4032,
+        3024
+      ],
+      "original_exif_orientation": 6
+    }
+  ]
+}

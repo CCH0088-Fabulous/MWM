@@ -1,0 +1,14 @@
+# Model is deliberately unset until an API provider/model is chosen.
+model: __SET_MWM_MODEL__
+temperature: null
+max_output_tokens: 8192
+max_concurrent_requests: 1
+branch_concurrency: 1
+max_retries: 0
+schema_retries: 0
+request_timeout_seconds: 120.0
+transcribe_video_audio: false
+score_weights:
+  mentally_consistent: 0.45
+  physically_plausible: 0.35
+  socially_appropriate: 0.20

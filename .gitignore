@@ -1,0 +1,11 @@
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+outputs/
+external/mentis/
+data/texture_smoke/
+# Keep original media archives local; their hashes and sample provenance are recorded.
+/*.zip

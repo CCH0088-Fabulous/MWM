@@ -1,0 +1,2 @@
+-r external/mentis/requirements.txt
+Pillow>=11.0

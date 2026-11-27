@@ -1,0 +1,35 @@
+{
+  "mode": "real_api",
+  "suite": "official",
+  "engine": "unmodified_upstream",
+  "sample_ids": [
+    "demo_1"
+  ],
+  "model": "gpt-6-luna",
+  "nominal_calls_without_retries_or_fallback": {
+    "direct": 1,
+    "mentis": 12
+  },
+  "nominal_total": 13,
+  "notes": [
+    "Action-decomposition fallback and SDK retries can increase actual requests.",
+    "Upstream stats can undercount failed calls; use provider billing for actual cost.",
+    "Texture inputs are synthetic preference controls without artist ground truth."
+  ],
+  "upstream_commit": "7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+  "config": {
+    "model": "gpt-6-luna",
+    "max_output_tokens": 8192,
+    "max_retries": 0,
+    "schema_retries": 0,
+    "max_concurrent_requests": 1,
+    "score_weights": {
+      "mentally_consistent": 0.45,
+      "physically_plausible": 0.35,
+      "socially_appropriate": 0.2
+    }
+  },
+  "texture_metadata": {
+    "demo_1": null
+  }
+}

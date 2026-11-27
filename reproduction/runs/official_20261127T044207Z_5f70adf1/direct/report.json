@@ -1,0 +1,41 @@
+{
+  "num_samples": 1,
+  "num_predictions": 1,
+  "missing_predictions": [],
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "failure_rate": 0.0,
+  "per_modality": {
+    "text": {
+      "count": 1,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    }
+  },
+  "per_scene_category": {
+    "interpersonal_decision": {
+      "count": 1,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    }
+  },
+  "per_domain_category": {
+    "daily_life": {
+      "count": 1,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    }
+  },
+  "per_sample": [
+    {
+      "sample_id": "demo_1",
+      "answer": "A",
+      "prediction": "A",
+      "correct": true,
+      "failed": false,
+      "modality": "text",
+      "scene_category": "interpersonal_decision",
+      "domain_category": "daily_life"
+    }
+  ]
+}

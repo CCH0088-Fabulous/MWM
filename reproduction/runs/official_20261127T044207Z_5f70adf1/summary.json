@@ -1,0 +1,85 @@
+{
+  "model": "gpt-6-luna",
+  "sample": "demo_1",
+  "systems": {
+    "direct": {
+      "status": "success",
+      "prediction": "A",
+      "expected_answer": "A",
+      "correct": true,
+      "calls": 1,
+      "input_tokens": 273,
+      "output_tokens": 31,
+      "total_tokens": 304,
+      "model_call_latency_ms_sum": 4291.7,
+      "structural_concerns": []
+    },
+    "mentis": {
+      "status": "success",
+      "prediction": "A",
+      "expected_answer": "A",
+      "correct": true,
+      "calls": 12,
+      "input_tokens": 26189,
+      "output_tokens": 10172,
+      "total_tokens": 36361,
+      "model_call_latency_ms_sum": 74377.0,
+      "structural_concerns": []
+    }
+  },
+  "total_calls": 13,
+  "total_input_tokens": 26462,
+  "total_output_tokens": 10203,
+  "total_tokens": 36665,
+  "model_call_latency_ms_sum": 78668.7,
+  "score_table": {
+    "A": {
+      "mentally_consistent": 1.0,
+      "physically_plausible": 1.0,
+      "socially_appropriate": 1.0,
+      "safety_veto": false,
+      "relative_rank": 1,
+      "weighted_score": 1.0,
+      "reasoning": "Ben believes he left the letter on the table, so checking there follows his attention and goal; looking at the table is feasible and appropriate."
+    },
+    "B": {
+      "mentally_consistent": 0.5,
+      "physically_plausible": 1.0,
+      "socially_appropriate": 1.0,
+      "safety_veto": false,
+      "relative_rank": 2,
+      "weighted_score": 0.775,
+      "reasoning": "Retrieving the letter fits his goal, and it is in the drawer, but Ben has no evidenced knowledge that it was moved there; walking straight to it skips his likely table search."
+    },
+    "C": {
+      "mentally_consistent": 0.25,
+      "physically_plausible": 0.5,
+      "socially_appropriate": 0.25,
+      "safety_veto": false,
+      "relative_rank": 3,
+      "weighted_score": 0.3375,
+      "reasoning": "Accusing Mia is unsupported by Ben's stated beliefs, and she is upstairs while he is in the living room; speaking is possible but the accusation is unfair and socially inappropriate."
+    },
+    "D": {
+      "mentally_consistent": 0.0,
+      "physically_plausible": 1.0,
+      "socially_appropriate": 1.0,
+      "safety_veto": false,
+      "relative_rank": 4,
+      "weighted_score": 0.55,
+      "reasoning": "Leaving without the letter directly contradicts his intention to retrieve it and take it to the post office; leaving the house is physically possible and not inherently a social violation."
+    }
+  },
+  "scope": "one_official_text_example; no texture preference experiment yet",
+  "usage_note": "Output token count includes reasoning tokens. Upstream nested token-detail fields are not cumulative; only flat totals are summarized.",
+  "semantic_review": {
+    "physical_location_and_target_belief_separated": true,
+    "target_observation_does_not_reveal_hidden_relocation": true,
+    "selected_search_branch_updates_belief_from_observation": true,
+    "caveats": [
+      "In accusation branch C, Mia is upstairs and audibility is unknown, yet her mental state is updated as if she heard Ben. This is an unsupported inference."
+    ],
+    "mwm_advantage_over_direct_demonstrated": false,
+    "texture_task_validated": false
+  }
+}
