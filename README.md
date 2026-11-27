@@ -9,7 +9,7 @@
 - 官方项目：[mental-world/Mentis](https://github.com/mental-world/Mentis)。固定提交 `7c6ea55e007a64233c3a0f987b6d229476f3fdf6`，位于 `external/mentis/`；不修改上游源码。
 - `.venv/` 是项目独立环境。当前验证环境为 Windows、Python 3.13.11；已安装版本见 `requirements-lock.txt`。
 - 复用原版状态解析、观察、行动分解、物理/心智转移、评分和决策流程；保留 direct 基线。
-- 本阶段是单步候选决策验证。连续缩放执行、跨轮记忆、真实移动与曝光重拍尚未实现。
+- MENTIS 复现入口仍是单步候选决策验证。新增的 `mwm_texture` 动作包可以连续执行静态照片上的观察、检查、忽略、采集和采用；模型自主调用这些工具的决策循环留在下一阶段。
 - ProCrop 尚未安装。本轮先验证 MWM 和纹理任务的适配，使用相同的几何候选，减少额外变量。
 
 ## 本机直接检查
@@ -84,6 +84,55 @@ MWM_MODEL=账户中实际可用的模型名称
 
 只有第 3 项能提供真实艺术家行为模拟的证据。模型自己生成的解释、合成偏好控制和离线夹具均不能替代艺术家标注。首轮也无法仅凭几个案例证明 MWM 优于 direct。
 
+## 可执行动作与 LLM 工具
+
+`mwm_texture` 是独立的 Python 包，动作由 Pillow 和确定性坐标映射执行。模型负责选择动作，环境负责提供真实像素。工具定义可以通过 API 客户端的 `tools` 参数注册，宿主程序将模型返回的工具调用交给 `TextureToolbox.invoke()` 执行。
+
+| 工具 | 操作 |
+| --- | --- |
+| `texture_observe` | 返回当前观察图和状态，不消耗动作预算 |
+| `texture_inspect` | 根据已返回的观察 ID 与相对选区，从原图读取局部 |
+| `texture_ignore` | 记录某个已观察区域的忽略原因与证据，不读取新的局部图 |
+| `texture_capture` | 把已观察视窗保存为原图分辨率的待定候选 |
+| `texture_decide` | 对已采集候选单独执行接受或拒绝 |
+| `texture_stop` | 以已选择、没有合适纹理、预算用完三种结果结束 |
+
+观察 ID 由环境产生。输入 `bbox_xywh_norm=[x,y,w,h]` 相对于指定的观察视窗；`[0,0,1,1]` 表示该视窗全部内容。返回的观察框统一使用 EXIF 转正原图坐标，并标明 `coordinate_reference`。引用此前的概览 ID 可以返回更广的视野。
+
+每次检查都从原图裁剪，输出不会放大插值。每张已观察图带有稳定区域 ID、原图像素框、显示尺寸、源图哈希和观察图哈希。采集保存全分辨率文件，视觉判断的证据仍是已经返回的观察。动作记录保存在 `history.jsonl` 与 `session.json`，可用于审计；当前 session 在内存中运行。
+
+非法参数和未知观察 ID 会在改变状态前拒绝。若动作已执行而日志持久化失败，工具会明确返回 `state_changed=true` 与当前状态，并将会话设为 `faulted`，供宿主检查和重新建会话；不会把已执行动作伪报成未执行。图片回传前也会核对已记录的观察图哈希。
+
+可执行本地固定动作回放：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\demo_texture_tools.py
+```
+
+脚本从现有素材包读取 `IMG_0032.JPG`，执行“观察 → 检查 → 忽略 → 检查另一处 → 采集 → 接受 → 停止”，在 `outputs/texture_tools/` 生成 HTML 回放、工具定义、状态与原图裁剪。也可以用 `--image path/to/photo.jpg` 指定图片。**动作由脚本预先指定，运行不调用模型 API，不代表模型已经自主完成采风。**
+
+宿主程序可以这样连接动作包：
+
+```python
+from mwm_texture import TextureSession, TextureToolbox
+
+with TextureSession("photo.jpg", "outputs/my_session") as session:
+    toolbox = TextureToolbox(session)
+    tool_definitions = toolbox.responses_tools()
+    overview = toolbox.invoke("texture_observe", {})
+    # 将 tool_definitions 提供给模型；在宿主收到模型的 function_call 后：
+    # result = toolbox.invoke(call.name, call.arguments)
+    # function_output = result.as_responses_output(call.call_id)
+```
+
+Responses 的工具结果同时包含 JSON 元数据与 `input_image` 内容块；宿主将其与模型原始 output（含 function_call 及必要的推理项）一起回传。工具结果中的图片来自已经执行的观察，图片 Base64 不会作为普通 JSON 文本发送。Chat Completions 也提供对应定义和回传适配。
+
+接入 `gpt-6-luna` 时建议使用 Responses：该模型在 Chat Completions 的原生 function calling 要求 `reasoning_effort=none`；Responses 可以保留推理能力。这个动作包本身不依赖 OpenAI SDK，也不加载密钥。
+
+`max_actions` 限制检查、忽略、采集和采用操作；停止在预算耗尽后仍可调用。真正接入模型循环时，还要单独限制模型轮次和 tokens，因为读取当前观察不消耗动作预算。第一版固定照片环境模拟数字取景，实际走动与改变曝光后的重拍需要另外的观测和执行接口。
+
+包元数据位于 `pyproject.toml`；可用 `python -m pip install .` 安装，核心依赖仅为 Pillow。原版 MENTIS 实验继续使用原入口和依赖。
+
 ## 重建环境
 
 当前环境已建好。在另一台 Windows 机器上、Python 和 Git 可用时执行：
@@ -101,6 +150,9 @@ powershell -ExecutionPolicy Bypass -File scripts\bootstrap.ps1
 - `scripts/mentis_support.py`：输入校验、输出检查与画像适配。
 - `scripts/prepare_texture_smoke.py`：确定性生成实验输入与本地预览。
 - `tests/test_offline.py`：禁止联网的原版管线协议测试。
+- `mwm_texture/`：图像动作环境、JSON Schema 工具及 Responses/Chat 图像结果适配。
+- `scripts/demo_texture_tools.py`：不调用模型的动作工具回放。
+- `tests/test_texture_tools.py`：原图像素、坐标、证据边界、动作预算和工具适配测试。
 - `.env.example`：本地配置模板；`.env`、虚拟环境、生成素材和运行产物均已加入忽略规则。
 - `reproduction/runs/`：纳入版本管理的小规模复现证据，包含配置、原始预测与汇总。
 - 原始素材压缩包保留在本地，不纳入 Git。重新运行纹理输入准备时，需要将它放回仓库根目录；来源、成员和 SHA256 见 `reproduction/texture_sources.json`。
