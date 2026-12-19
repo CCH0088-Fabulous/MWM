@@ -21,7 +21,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.mentis_support import ArtistMentisEngine, UPSTREAM, inspect_output  # noqa: E402
+from experiments.smoke import ArtistMentisEngine
+from reproduction.support import UPSTREAM, inspect_output  # noqa: E402
 from mentis.baseline import run_direct_sample  # noqa: E402
 from mentis.config import Settings  # noqa: E402
 from mentis.engine import MentisEngine  # noqa: E402

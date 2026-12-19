@@ -16,7 +16,8 @@ try {
         & git -C $upstreamPath checkout --detach $pin.commit
         if ($LASTEXITCODE -ne 0) { throw 'Could not select the pinned upstream commit.' }
     }
-    $currentCommit = (& git -C $upstreamPath rev-parse HEAD).Trim()
+    $trustedCheckout = "safe.directory=" + $upstreamPath.Replace('\', '/')
+    $currentCommit = (& git -c $trustedCheckout -C $upstreamPath rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0 -or $currentCommit -ne $pin.commit) {
         throw "Upstream must be at pinned commit $($pin.commit). Review the checkout before changing it."
     }
@@ -30,9 +31,7 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $projectRoot '.env'))) {
         Copy-Item -LiteralPath (Join-Path $projectRoot '.env.example') -Destination (Join-Path $projectRoot '.env')
     }
-    & $pythonPath scripts\prepare_texture_smoke.py
-    if ($LASTEXITCODE -ne 0) { throw 'Texture fixture preparation failed.' }
-    & $pythonPath scripts\reproduce.py check
+    & $pythonPath -m reproduction.run check
     if ($LASTEXITCODE -ne 0) { throw 'Offline preflight failed.' }
     Write-Host 'Offline setup complete. No model API requests were made.'
 } finally {

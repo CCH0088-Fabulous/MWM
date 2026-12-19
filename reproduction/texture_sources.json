@@ -3,7 +3,7 @@
   "archive_sha256": "6ae380284c529871d003a9068f3236eb8c883759e32b11419a3c844274f3272f",
   "archive_bytes": 148857586,
   "storage": "local_only_not_tracked_in_git",
-  "preparation_script": "scripts/prepare_texture_smoke.py",
+  "preparation_script": "experiments/prepare_smoke.py",
   "images": [
     {
       "scene_id": "IMG_0032",
