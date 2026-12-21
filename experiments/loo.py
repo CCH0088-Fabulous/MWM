@@ -3,9 +3,9 @@ import argparse
 import asyncio
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 
-from .inputs import BASE, PAIRS, ROOT, fold_history, input_names
+from project_paths import PATHS, cli_path, display_path
+from .inputs import BASE, PAIRS, fold_history, input_names
 
 
 def plan():
@@ -49,11 +49,11 @@ if __name__ == "__main__":
     parser.add_argument("--model", default="gpt-6-luna")
     parser.add_argument("--run", action="store_true", help="Enable live model calls")
     parser.add_argument("--tools", action="store_true", help="Also inspect and refine MWM predictions")
-    parser.add_argument("--output", type=Path, default=ROOT / "outputs" / "loo" /
+    parser.add_argument("--output", type=cli_path, default=PATHS.outputs / "loo" /
                         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ"))
     args = parser.parse_args()
     if not args.run:
         print(json.dumps(plan(), indent=2))
     else:
-        print(args.output, flush=True)
+        print(display_path(args.output), flush=True)
         asyncio.run(run(args.output, args.model, args.tools))

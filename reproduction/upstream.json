@@ -1,6 +1,5 @@
 {
   "repository": "https://github.com/mental-world/Mentis.git",
   "commit": "7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
-  "checkout": "external/mentis",
   "policy": "Keep the upstream checkout unchanged; project-specific adapters live in experiments/."
 }

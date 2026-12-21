@@ -12,7 +12,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .inputs import BASE, ROOT, input_names, prepare_inputs
+from project_paths import PATHS, cli_path, display_path
+from .inputs import BASE, input_names, prepare_inputs
 from .engine import GroundedEngine, MeasuredClient, PROPOSE, QUESTION, make_brief
 from reproduction.support import inspect_output, validate_records
 from mentis.baseline import run_direct_sample
@@ -68,10 +69,10 @@ def collect(session, candidate):
 
 
 async def predict(folder, model, recheck=None, pair=3, history=(1, 2)):
-    load_env_file(ROOT / ".env")
+    load_env_file(PATHS.env_file)
     require_api_key()
     folder.mkdir(parents=True, exist_ok=False)
-    settings = load_settings(ROOT / "configs/smoke.yaml")
+    settings = load_settings(PATHS.model_config)
     settings.model = model
     files = prepare_inputs(BASE, folder, pair, history)
     brief = make_brief(len(history))
@@ -134,13 +135,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="gpt-6-luna")
     parser.add_argument("--pair", type=int, choices=(3, 4), default=3)
-    parser.add_argument("--recheck", type=Path, help="Re-use frozen proposals and ground the physical transitions")
+    parser.add_argument("--recheck", type=cli_path, help="Re-use frozen proposals and ground the physical transitions")
     parser.add_argument("--run", action="store_true", help="Make live API requests")
     args = parser.parse_args()
     if not args.run:
         parser.error("pass --run to enable model calls")
-    folder = ROOT / "outputs" / "azmiruss_holdout" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    print(folder, flush=True)
+    folder = PATHS.outputs / "azmiruss_holdout" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    print(display_path(folder), flush=True)
     try:
         asyncio.run(predict(folder, args.model, args.recheck, args.pair))
     except Exception as exc:

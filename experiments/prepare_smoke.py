@@ -19,10 +19,8 @@ import zipfile
 
 from PIL import Image, ImageOps, __version__ as pillow_version
 
+from project_paths import PATHS, cli_path, display_path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ARCHIVE = PROJECT_ROOT / "Patterns&Texture-20261126T142308Z-1-001.zip"
-DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "texture_smoke"
 MEMBERS = (
     "Patterns&Texture/IMG_0032.JPG",
     "Patterns&Texture/IMG_3238.JPG",
@@ -309,8 +307,8 @@ def prepare(archive_path: Path, output_dir: Path) -> dict[str, object]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--archive", type=cli_path, default=PATHS.archive)
+    parser.add_argument("--output-dir", type=cli_path, default=PATHS.smoke_data)
     args = parser.parse_args(argv)
     try:
         manifest = prepare(args.archive, args.output_dir)
@@ -319,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         json.dumps(
             {
-                "output_dir": str(args.output_dir.resolve()),
+                "output_dir": display_path(args.output_dir),
                 "images": len(manifest["images"]),
                 "samples": manifest["sample_count"],
                 "api_calls_made": 0,

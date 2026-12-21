@@ -14,7 +14,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from .support import ROOT, UPSTREAM, inspect_output, validate_records
+from project_paths import PATHS, ROOT, display_path
+from .support import UPSTREAM, inspect_output, validate_records
 from mentis.baseline import run_direct_sample
 from mentis.config import load_env_file, load_settings
 from mentis.engine import MentisEngine
@@ -96,7 +97,7 @@ def check_environment(args) -> int:
     report = {
         "mode": "offline_preflight_no_api",
         "python": platform.python_version(),
-        "executable": sys.executable,
+        "executable": Path(sys.executable).name,
         "upstream_commit": commit,
         "upstream_unmodified": not bool(dirty),
         "dependencies": dependencies,
@@ -107,7 +108,7 @@ def check_environment(args) -> int:
         "ffmpeg_required_for_this_stage": False,
         "issues": issues,
     }
-    save_json(ROOT / "outputs" / "offline" / f"{args.suite}_preflight.json", report)
+    save_json(PATHS.outputs / "offline" / f"{args.suite}_preflight.json", report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1 if issues else 0
 
@@ -117,13 +118,13 @@ async def run_api(args: argparse.Namespace, path: Path, records: list[dict]) -> 
     key = os.environ.get("OPENAI_API_KEY", "").strip()
     model = (args.model or os.environ.get("MWM_MODEL", "")).strip()
     if not key or key in {"your-openai-api-key", "sk-..."}:
-        raise ValueError("API boundary reached: set OPENAI_API_KEY in the root .env locally.")
+        raise ValueError("API boundary reached: set OPENAI_API_KEY in the configured environment file locally.")
     if not model or model.startswith("__SET_"):
         raise ValueError("API boundary reached: set MWM_MODEL or pass --model with an available model.")
-    settings = load_settings(ROOT / "configs" / "smoke.yaml")
+    settings = load_settings(PATHS.model_config)
     settings.model = model
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + uuid4().hex[:8]
-    run_dir = ROOT / "outputs" / "api" / (args.suite + "_" + run_id)
+    run_dir = PATHS.outputs / "api" / (args.suite + "_" + run_id)
     manifest = describe_plan(args, records)
     manifest["mode"] = "real_api"
     manifest["upstream_commit"] = upstream_commit()
@@ -161,7 +162,7 @@ async def run_api(args: argparse.Namespace, path: Path, records: list[dict]) -> 
                     # A failed API/structure smoke must not fan out into a larger experiment.
                     if findings:
                         save_json(run_dir / "concerns.json", concerns)
-                        print(f"Stopped after failed smoke. Inspect {run_dir}")
+                        print(f"Stopped after failed smoke. Inspect {display_path(run_dir)}")
                         return 1
                 if all(row.get("answer") for row in records):
                     save_json(run_dir / system / "report.json", evaluate(outputs, records))
@@ -170,7 +171,7 @@ async def run_api(args: argparse.Namespace, path: Path, records: list[dict]) -> 
                     await engine.llm._client.close()
     finally:
         save_json(run_dir / "concerns.json", concerns)
-    print(f"Saved real API artifacts: {run_dir}")
+    print(f"Saved real API artifacts: {display_path(run_dir)}")
     return 0
 
 
@@ -187,7 +188,7 @@ def main(*, suite="official", engine=MentisEngine, validator=validate_records,
         child.add_argument("--sample-id", action="append", default=[])
         child.add_argument("--model", default=None)
     args = parser.parse_args()
-    load_env_file(ROOT / ".env")
+    load_env_file(PATHS.env_file)
     try:
         if args.command == "check":
             return check_environment(args)

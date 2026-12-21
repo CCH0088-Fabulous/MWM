@@ -6,8 +6,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = ROOT / "external" / "mentis"
+from project_paths import PATHS
+
+UPSTREAM = PATHS.mentis
 if not (UPSTREAM / "mentis" / "engine.py").is_file():
     raise RuntimeError("Missing upstream checkout. See README.md for setup.")
 sys.path.insert(0, str(UPSTREAM))

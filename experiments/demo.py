@@ -13,11 +13,11 @@ from zipfile import ZipFile
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
+from project_paths import PATHS, cli_path, display_path
 from mwm_texture import TextureSession
 from mwm_texture.tools import TextureToolbox
 
-ARCHIVE = ROOT / "Patterns&Texture-20261126T142308Z-1-001.zip"
+ARCHIVE = PATHS.archive
 MEMBER = "Patterns&Texture/IMG_0032.JPG"
 
 
@@ -64,10 +64,10 @@ def run_demo(image: Path | None, output_dir: Path) -> dict:
             if archive.namelist().count(MEMBER) != 1:
                 raise ValueError(f"Expected exactly one archive member: {MEMBER}")
             raw = archive.read(MEMBER)
-        source_info = {"archive": str(ARCHIVE), "member": MEMBER}
+        source_info = {"archive": display_path(ARCHIVE), "member": MEMBER}
     else:
         raw = image.resolve().read_bytes()
-        source_info = {"image": str(image.resolve())}
+        source_info = {"image": display_path(image.resolve())}
     with Image.open(io.BytesIO(raw)) as source:
         source.verify()
         source_format = source.format
@@ -136,12 +136,12 @@ def run_demo(image: Path | None, output_dir: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image", type=Path, help="Optional JPEG/PNG source instead of the exact ZIP member")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs" / "texture_tools" /
+    parser.add_argument("--image", type=cli_path, help="Optional JPEG/PNG source instead of the exact ZIP member")
+    parser.add_argument("--output-dir", type=cli_path, default=PATHS.outputs / "texture_tools" /
                         ("demo_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")))
     args = parser.parse_args()
     run_demo(args.image, args.output_dir)
-    print(json.dumps({"output_dir": str(args.output_dir.resolve()), "scripted_no_model": True,
+    print(json.dumps({"output_dir": display_path(args.output_dir), "scripted_no_model": True,
                       "api_calls": 0}, ensure_ascii=False))
     return 0
 

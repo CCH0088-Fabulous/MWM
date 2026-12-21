@@ -6,9 +6,9 @@ import asyncio
 import hashlib
 import json
 import sys
-from pathlib import Path
 
-from .inputs import ROOT, input_names
+from project_paths import PATHS, cli_path
+from .inputs import input_names
 from mwm_texture import TextureSession, TextureToolbox, ToolResult
 
 RULES = """You are making a final crop for the same artist, guided by a mental model
@@ -123,14 +123,14 @@ async def refine(run):
 
     # The standalone CLI accepts the same two SDK settings as the experiment runner.
     import os
-    config = ROOT / ".env"
+    config = PATHS.env_file
     if config.is_file():
         for line in config.read_text(encoding="utf-8-sig").splitlines():
             name, sep, value = line.partition("=")
             if sep and name.strip() in {"OPENAI_API_KEY", "OPENAI_BASE_URL"} and value.strip():
                 os.environ.setdefault(name.strip(), value.strip().strip("'\""))
     if not os.environ.get("OPENAI_API_KEY", "").strip():
-        raise SystemExit("Set OPENAI_API_KEY in the environment or .env")
+        raise SystemExit("Set OPENAI_API_KEY in the environment or the configured env file")
 
     def read(name):
         return json.loads((run / name).read_text(encoding="utf-8"))
@@ -154,7 +154,7 @@ async def refine(run):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run_dir", type=Path)
+    parser.add_argument("run_dir", type=cli_path)
     parser.add_argument("--run", action="store_true", required=True)
     args = parser.parse_args()
     try:

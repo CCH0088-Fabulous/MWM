@@ -2,7 +2,8 @@
 import json
 from typing import Any
 
-from reproduction.run import ROOT, main
+from project_paths import PATHS
+from reproduction.run import main
 from reproduction.support import validate_records
 from mentis import prompts
 from mentis.engine import MentisEngine, RunStats
@@ -53,4 +54,4 @@ def validate_texture(records, base_dir):
 
 if __name__ == "__main__":
     raise SystemExit(main(suite="texture", engine=ArtistMentisEngine, validator=validate_texture,
-                          metadata_key="_texture_meta", source=ROOT / "data/texture_smoke/samples.jsonl"))
+                          metadata_key="_texture_meta", source=PATHS.smoke_data / "samples.jsonl"))

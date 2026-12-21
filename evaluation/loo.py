@@ -1,9 +1,9 @@
 """Audit and score all four frozen AZmiruSS folds locally. No inference imports."""
 import argparse
 import json
-from pathlib import Path
 from statistics import fmean
 
+from project_paths import cli_path
 from .audit import digest
 from .score import evaluate
 from .summary import render
@@ -101,7 +101,7 @@ def evaluate_all(root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path)
+    parser.add_argument("folder", type=cli_path)
     summary = evaluate_all(parser.parse_args().folder)
     print(json.dumps({k: v for k, v in summary.items() if k not in ("per_pair", "verified_input_hashes")}, indent=2))
     for row in summary["per_pair"]:

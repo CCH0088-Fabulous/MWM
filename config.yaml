@@ -1,0 +1,13 @@
+{
+  "paths": {
+    "mentis": "external/mentis",
+    "venv": ".venv",
+    "env_file": ".env",
+    "requirements_lock": "requirements-lock.txt",
+    "model_config": "configs/smoke.yaml",
+    "pairs": "data/raw/AZmiruSS",
+    "smoke_data": "data/texture_smoke",
+    "archive": "Patterns&Texture-20261126T142308Z-1-001.zip",
+    "outputs": "outputs"
+  }
+}

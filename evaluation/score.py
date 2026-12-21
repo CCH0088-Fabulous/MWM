@@ -1,10 +1,10 @@
 """Score frozen predictions locally, including older two-example runs."""
 import argparse
 import json
-from pathlib import Path
 
 from PIL import Image, ImageOps
 
+from project_paths import PATHS, cli_path
 from .metrics import align, metrics, raster_box, appearance, visual_stats
 from .audit import digest, verify_crop, verify_trace
 from .report import make_page
@@ -19,7 +19,7 @@ def evaluate(folder, reference=None):
     protocol = read("protocol.json")
     pair = protocol.get("pair", 3)
     if reference is None:
-        reference = Path(__file__).resolve().parents[1] / f"data/raw/AZmiruSS/pair{pair}/ext{pair}.jpg"
+        reference = PATHS.pairs / f"pair{pair}/ext{pair}.jpg"
     history = protocol.get("history", [1, 2])
     scene_file = f"input{len(protocol['inputs'])}.png"
     if len(history)*2 + 1 != len(protocol["inputs"]) or pair in history:
@@ -78,7 +78,7 @@ def evaluate(folder, reference=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path)
-    parser.add_argument("--reference", type=Path)
+    parser.add_argument("folder", type=cli_path)
+    parser.add_argument("--reference", type=cli_path)
     args = parser.parse_args()
     print(json.dumps(evaluate(args.folder, args.reference), indent=2))

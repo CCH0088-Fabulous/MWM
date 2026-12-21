@@ -1,2 +1,5 @@
--r external/mentis/requirements.txt
+# Runtime dependencies of the pinned MENTIS revision and the image tools.
+openai>=1.50
+pydantic>=2.7
+PyYAML>=6.0
 Pillow>=11.0

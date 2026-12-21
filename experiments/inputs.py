@@ -1,8 +1,8 @@
 """Specify history and held-out scenes before invoking any models."""
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / "data/raw/AZmiruSS"
+from project_paths import PATHS
+
+BASE = PATHS.pairs
 PAIRS = (1, 2, 3, 4)
 
 
