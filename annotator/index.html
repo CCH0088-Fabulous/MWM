@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'">
+<title>取景手记 · MWM</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/fflate.js"></script>
+<script defer src="export.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#225c4f"/><path d="M8 14V8h6m6 0h6v6m0 6v6h-6m-6 0H8v-6" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round"/><path d="M17 10q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7" fill="#dbfa92"/></svg>取景手记<span>MWM</span></div>
+  <div id="save" role="status">本地离线 · 图片不上传</div>
+  <button id="importBtn" data-ico="plus">导入素材</button>
+  <button id="exportBtn" data-ico="out" class="primary" disabled>导出标注</button>
+</header>
+<main>
+  <aside>
+    <div class="navigation">
+      <button id="prev" data-ico="left" title="上一张（←）">上一张</button>
+      <div class="page"><input id="jump" inputmode="numeric" aria-label="跳转到第几张图" value="0" disabled><span id="total">/ 0</span></div>
+      <button id="next" class="reverse" data-ico="right" title="下一张（→）">下一张</button>
+    </div>
+    <div class="editor">
+      <div class="row"><h2>取景记录 <span id="count">0</span></h2><button class="text" id="skip" disabled>本图无需采集</button></div>
+      <div id="regions"></div>
+      <div id="emptyRegions"><span data-ico="crop"></span><p>在图上拖出矩形<br>为每个选区记录选择理由</p></div>
+      <div class="reasonTitle"><label for="reason" id="reasonLabel">选择理由</label><span id="reasonCount">0 / 2000</span></div>
+      <textarea id="reason" disabled maxlength="2000" placeholder="为什么选择这部分？可以描述线条、质感、色彩或图案的节奏…"></textarea>
+      <div id="editActions"><button id="remove" class="text danger" data-ico="trash" disabled>删除选区</button>
+      <button id="newRegion" class="text" data-ico="plus" disabled>再选一处</button></div>
+    </div>
+    <div class="author"><label for="artist">标注人</label><input id="artist" maxlength="80" placeholder="姓名或代号（选填）"></div>
+  </aside>
+  <section class="studio">
+    <div class="toolbar">
+      <div class="fileMeta"><strong id="filename">当前视图</strong><small id="resolution"></small></div>
+      <div class="tools">
+        <button id="draw" data-ico="crop" title="矩形选区（R）" aria-label="矩形选区" aria-pressed="true"></button>
+        <button id="pan" data-ico="hand" title="移动视图（空格键）" aria-label="移动视图" aria-pressed="false"></button>
+        <i></i>
+        <button id="undo" data-ico="undo" title="撤销选区操作（Ctrl+Z）" aria-label="撤销"></button>
+        <button id="redo" data-ico="redo" title="重做选区操作（Ctrl+Y）" aria-label="重做"></button>
+        <i></i>
+        <button id="minus" data-ico="minus" title="缩小" aria-label="缩小"></button>
+        <button id="zoom" title="适应窗口">适应</button>
+        <button id="plus" data-ico="plus" title="放大" aria-label="放大"></button>
+        <button id="fit" data-ico="fit" title="适应窗口（0）" aria-label="适应窗口"></button>
+      </div>
+    </div>
+    <div id="viewport">
+      <div id="plane" hidden><img id="photo" alt="当前原图" draggable="false"><div id="boxes"></div></div>
+      <div id="welcome">
+        <svg width="208" height="128" viewBox="0 0 208 128" aria-hidden="true">
+          <g transform="rotate(-13 96 64)"><rect x="30" y="15" width="122" height="89" rx="7" fill="white" stroke="#cdd7d1"/><rect x="37" y="22" width="108" height="75" rx="3" fill="#d8e3d2"/><path d="M37 65l30-24 53 56H37" fill="#8aab95"/></g>
+          <g transform="rotate(7 120 66)"><rect x="58" y="16" width="122" height="93" rx="7" fill="white" stroke="#cdd7d1"/><rect x="65" y="23" width="108" height="79" rx="3" fill="#e9e9da"/><circle cx="145" cy="44" r="12" fill="#e3ae68"/><path d="M65 73Q88 40 122 66T173 53V102H65" fill="#91afa1"/><path d="M65 85Q85 70 116 79T173 67V102H65" fill="#386f60"/><path d="M65 90Q108 82 142 94T173 90V102H65" fill="#22493e"/><path d="M88 44V36h9m27 0h9v8m0 28v8h-9m-27 0h-9v-8" stroke="white" stroke-width="2.2" fill="none"/></g>
+        </svg>
+        <h1>将图片或文件夹拖到这里</h1>
+        <p>可一次导入多张，在每张图中截取多处细节和纹理</p>
+        <div class="buttons"><button class="primary" data-open="pictures" data-ico="image">选择图片</button><button data-open="folder" data-ico="folder">选择文件夹</button></div>
+        <small>支持 JPG、PNG、WebP 等浏览器可读格式</small>
+      </div>
+      <div id="floating" hidden></div>
+    </div>
+    <div class="hint"><span id="tip">拖放导入素材，原图保留在你的设备上</span><span id="size"></span></div>
+  </section>
+</main>
+<footer>
+  <div class="row"><div class="rowTitle"><h2>全部图片</h2><span id="imageCount">0 张</span></div>
+  <div class="progress"><span id="stats">已完成 0 / 0</span><progress value="0" max="1"></progress><button id="back" aria-label="向前滚动" data-ico="left"></button><button id="forward" aria-label="向后滚动" data-ico="right"></button></div></div>
+  <div id="strip"><button class="add" data-open="pictures" data-ico="plus" aria-label="添加图片"></button></div>
+</footer>
+<input type="file" id="pictures" accept="image/*" multiple hidden>
+<input type="file" id="folder" webkitdirectory multiple hidden>
+<input type="file" id="jsonFile" accept=".json,application/json" hidden>
+<dialog id="imports">
+  <div class="row"><h2>导入素材</h2><button data-close data-ico="close" aria-label="关闭"></button></div>
+  <p>追加到当前列表，文件夹中的子目录也会一并读取。</p>
+  <button data-open="pictures" data-ico="image">选择图片</button>
+  <button data-open="folder" data-ico="folder">选择文件夹</button>
+  <button data-open="jsonFile" data-ico="restore" id="restore">从 JSON 恢复标注</button>
+  <small>恢复时请先导入对应的原图。仅匹配成功的图片会更新。</small>
+  <button id="clear" class="text danger">清空当前列表</button>
+</dialog>
+<dialog id="exports">
+  <div class="row"><h2>导出标注</h2><button data-close data-ico="close" aria-label="关闭"></button></div>
+  <p id="exportInfo"></p>
+  <button data-export="xlsx" data-ico="sheet">Excel 表格 <small>每个选区一行，含裁剪预览</small></button>
+  <button data-export="json" data-ico="file">JSON 数据 <small>坐标、理由与原图信息</small></button>
+  <button data-export="zip" class="primary" data-ico="out">完整素材包 <small>原分辨率裁剪 PNG ＋ Excel ＋ JSON</small></button>
+  <small>包含所有已导入图片的记录。原图不打包，请单独保留。</small>
+</dialog>
+<div id="drop" hidden>松开即可添加图片或文件夹</div>
+<div id="toast" hidden role="status"></div>
+<dialog id="busy"><strong id="busyText"></strong><progress id="busyProgress"></progress></dialog>
+</body>
+</html>
